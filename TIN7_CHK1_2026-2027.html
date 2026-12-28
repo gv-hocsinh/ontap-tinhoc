@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Trắc nghiệm Tin học 7 - CHK1</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px 16px 48px;
+    background: #fafafa;
+    color: #222;
+    line-height: 1.5;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  header {
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 6px 0; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #fafafa;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 16px;
+    z-index: 10;
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, button {
+    font-size: 0.95rem;
+    padding: 6px 12px;
+    border: 1px solid #bbb;
+    background: #fff;
+    color: #222;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled), select:hover:not(:disabled) { border-color: #666; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: #1565c0;
+    color: #fff;
+    border-color: #1565c0;
+    font-weight: 600;
+  }
+  .btn-primary:hover:not(:disabled) { background: #0d47a1; border-color: #0d47a1; }
+  .btn-submit {
+    background: #2e7d32;
+    color: #fff;
+    border-color: #2e7d32;
+    font-weight: 600;
+  }
+  .btn-submit:hover:not(:disabled) { background: #1b5e20; border-color: #1b5e20; }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .timer-box {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .timer-box.urgent {
+    background: #ffebee;
+    color: #c62828;
+    border-color: #ef9a9a;
+  }
+  .timer-box.done {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-color: #a5d6a7;
+  }
+  .violation-badge {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .q-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .q-meta { font-size: 0.8rem; color: #666; margin-bottom: 4px; }
+  .q-text { font-weight: 600; margin: 0 0 10px 0; }
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .opt-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #d0d0d0;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    width: 100%;
+  }
+  .opt-btn:hover:not(:disabled) { background: #f2f2f2; }
+  .opt-btn:disabled { cursor: default; color: #222; }
+  .opt-btn.correct { border-color: #2e7d32; background: #edf7ed; font-weight: 600; }
+  .opt-btn.wrong { border-color: #c62828; background: #fdeded; text-decoration: line-through; }
+  .feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 600; }
+  .feedback.ok { color: #2e7d32; }
+  .feedback.err { color: #c62828; }
+
+  /* Màn hình bắt đầu & cảnh báo */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(250, 250, 250, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .overlay-card h2 { margin-top: 0; font-size: 1.2rem; }
+  .overlay-card ul {
+    text-align: left;
+    font-size: 0.92rem;
+    color: #444;
+    padding-left: 20px;
+    margin: 12px 0 20px;
+  }
+  .overlay-card li { margin-bottom: 6px; }
+
+  /* Hộp kết quả & nhật ký vi phạm */
+  .summary-panel {
+    background: #fff;
+    border: 2px solid #2e7d32;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .summary-panel.hidden { display: none; }
+  .summary-panel h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.1rem;
+    color: #2e7d32;
+  }
+  .log-box {
+    background: #fff;
+    border: 1px solid #ef9a9a;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-top: 16px;
+  }
+  .log-box.hidden { display: none; }
+  .log-box h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.98rem;
+    color: #c62828;
+  }
+  .log-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.9rem;
+    color: #333;
+  }
+  .log-list li { margin-bottom: 4px; }
+  .blur-content {
+    filter: blur(8px);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Màn hình chờ trước khi bắt đầu -->
+<div id="startOverlay" class="overlay">
+  <div class="overlay-card">
+    <h2>Ôn tập Trắc nghiệm Tin học 7 - CHK1</h2>
+    <ul>
+      <li>Thời gian làm bài: <strong id="introMinutes">20</strong> phút.</li>
+      <li>Khi bấm <strong>Bắt đầu làm bài</strong>, màn hình sẽ tự chuyển sang chế độ <strong>Toàn màn hình</strong>.</li>
+      <li>Trong lúc làm bài, hệ thống sẽ <strong>đếm số lần và ghi lại mốc thời gian</strong> nếu bạn chuyển tab, rời cửa sổ hoặc thoát toàn màn hình.</li>
+      <li>Sau khi bấm <strong>Nộp bài</strong>, đồng hồ sẽ dừng và hệ thống sẽ <strong>không đếm lỗi nữa</strong> (bạn có thể thu nhỏ xuống taskbar để thực hành).</li>
+    </ul>
+    <button class="btn-primary" onclick="startQuiz()">Bắt đầu làm bài (Toàn màn hình)</button>
+  </div>
+</div>
+
+<!-- Cảnh báo khi thoát toàn màn hình giữa chừng -->
+<div id="fsWarningOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 style="color: #c62828;">Cảnh báo rời khỏi toàn màn hình!</h2>
+    <p style="font-size: 0.95rem; color: #444;">
+      Hệ thống đã ghi nhận lần vi phạm này. Vui lòng quay lại chế độ toàn màn hình để tiếp tục làm bài.
+    </p>
+    <button class="btn-primary" onclick="resumeFullscreen()">Quay lại Toàn màn hình</button>
+  </div>
+</div>
+
+<header>
+  <h1>Ôn tập Trắc nghiệm Tin học 7 - CHK1</h1>
+  <div style="font-size: 0.9rem; color: #555;">Đáp án được tráo ngẫu nhiên mỗi lần làm lại.</div>
+</header>
+
+<!-- Nhật ký chuyển tab / thoát toàn màn hình (chỉ hiện sau khi nộp bài ở vị trí đầu trang) -->
+<div id="violationLogBox" class="log-box hidden" style="margin-top: 0; margin-bottom: 14px;">
+  <h3>Nhật ký rời màn hình / chuyển tab</h3>
+  <ol id="violationLogList" class="log-list"></ol>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <select id="lessonFilter" onchange="render()">
+      <option value="all">Tất cả</option>
+      <option value="1">Bài 1: Thiết bị vào – ra</option>
+      <option value="2">Bài 2: Phần mềm máy tính</option>
+      <option value="3">Bài 3: Quản lí dữ liệu</option>
+      <option value="4">Bài 4: Mạng xã hội</option>
+      <option value="5">Bài 5: Ứng xử trên mạng</option>
+      <option value="6">Bài 6: Phần mềm bảng tính</option>
+      <option value="7">Bài 7: Tính toán tự động</option>
+      <option value="8">Bài 8: Công cụ hỗ trợ tính toán</option>
+      <option value="9">Bài 9: Trình bày bảng tính</option>
+    </select>
+    <button id="submitBtn" class="btn-submit" onclick="submitQuiz(false)" disabled>Nộp bài</button>
+    <button onclick="resetQuiz()">Làm lại</button>
+  </div>
+  <div class="status-bar">
+    <div class="timer-box" id="timerBox">Thời gian: 20:00</div>
+    <div class="score" id="scoreBox">Điểm: 0 / 0</div>
+    <div class="violation-badge" id="violationBox">Rời màn hình: 0 lần</div>
+  </div>
+</div>
+
+<!-- Khung tổng kết sau khi nộp bài -->
+<div id="summaryPanel" class="summary-panel hidden">
+  <h2>Đã nộp bài thành công!</h2>
+  <div id="summaryText" style="font-size: 0.95rem;"></div>
+  <div style="margin-top: 8px; font-size: 0.88rem; color: #555;">
+    Đã ngừng đếm thời gian và ngừng theo dõi chuyển màn hình. Em có thể thu nhỏ cửa sổ này xuống thanh taskbar để thực hành.
+  </div>
+</div>
+
+<div id="quizContainer"></div>
+
+<script>
+// =======================================================
+// CẤU HÌNH THỜI GIAN LÀM BÀI (Giáo viên chỉnh tại đây)
+// =======================================================
+const QUIZ_DURATION_MINUTES = 20; // <-- Sửa số phút tại đây (ví dụ: 15, 20, 30, 45...)
+
+const labels = ["A.", "B.", "C.", "D."];
+const data = [
+  {
+    "l": 1,
+    "label": "Câu 1",
+    "q": "Máy quét (Máy scan) là loại thiết bị nào?",
+    "o": [
+      "Thiết bị vào",
+      "Thiết bị ra",
+      "Thiết bị vừa vào vừa ra",
+      "Thiết bị lưu trữ"
+    ],
+    "a": 0
+  },
+  {
+    "l": 1,
+    "label": "Câu 2",
+    "q": "Tai nghe (không micro) là loại thiết bị nào?",
+    "o": [
+      "Thiết bị vào",
+      "Thiết bị ra",
+      "Thiết bị vừa vào vừa ra",
+      "Thiết bị lưu trữ"
+    ],
+    "a": 1
+  },
+  {
+    "l": 1,
+    "label": "Câu 3",
+    "q": "Ổ đĩa cứng là loại thiết bị nào?",
+    "o": [
+      "Thiết bị vào",
+      "Thiết bị ra",
+      "Thiết bị vừa vào vừa ra",
+      "Thiết bị lưu trữ"
+    ],
+    "a": 3
+  },
+  {
+    "l": 1,
+    "label": "Câu 4",
+    "q": "Bộ điều khiển game (tay cầm) là loại thiết bị nào?",
+    "o": [
+      "Thiết bị vào",
+      "Thiết bị ra",
+      "Thiết bị vừa vào vừa ra",
+      "Thiết bị lưu trữ"
+    ],
+    "a": 0
+  },
+  {
+    "l": 1,
+    "label": "Câu 5",
+    "q": "Thiết bị nào sau đây không phải là thiết bị ra?",
+    "o": [
+      "Máy vẽ",
+      "Máy in",
+      "Màn hình",
+      "Máy quét"
+    ],
+    "a": 3
+  },
+  {
+    "l": 1,
+    "label": "Câu 6",
+    "q": "Thuật ngữ nào sau đây dùng để chỉ các thiết bị vào-ra của hệ thống máy tính?",
+    "o": [
+      "Màn hình",
+      "Phần mềm",
+      "Phần cứng",
+      "Tài nguyên dùng chung"
+    ],
+    "a": 2
+  },
+  {
+    "l": 1,
+    "label": "Câu 7",
+    "q": "Thiết bị phổ biến nhất được sử dụng để nhập dữ liệu số và văn bản vào máy tính là gì?",
+    "o": [
+      "Máy vẽ đồ thị",
+      "Bàn phím",
+      "Máy in",
+      "Máy quét"
+    ],
+    "a": 1
+  },
+  {
+    "l": 1,
+    "label": "Câu 8",
+    "q": "Phương án nào sau đây chỉ gồm các thiết bị vào?",
+    "o": [
+      "Micro, máy in",
+      "Máy quét, màn hình",
+      "Máy ảnh kĩ thuật số, loa",
+      "Bàn phím, chuột"
+    ],
+    "a": 3
+  },
+  {
+    "l": 1,
+    "label": "Câu 9",
+    "q": "Khi đang gọi điện thoại video cho bạn, em không nghe thấy tiếng, nhưng vẫn thấy hình bạn đang nói. Em chọn phương án nào sau đây để giải quyết vấn đề?",
+    "o": [
+      "Bật micro của mình và nhắc bạn bật micro",
+      "Bật loa của mình và nhắc bạn bật micro",
+      "Bật micro của mình và nhắc bạn bật loa",
+      "Bật loa của mình và nhắc bạn bật loa"
+    ],
+    "a": 1
+  },
+  {
+    "l": 1,
+    "label": "Câu 10",
+    "q": "Phương án nào sau đây là thiết bị vào, được dùng thay thế ngón tay, để chọn đối tượng trên màn hình",
+    "o": [
+      "Bàn phím",
+      "Bút cảm ứng",
+      "Nút cuộn chuột",
+      "Màn hình"
+    ],
+    "a": 1
+  },
+  {
+    "l": 2,
+    "label": "Câu 1",
+    "q": "Việc làm nào sau đây là chức năng của hệ điều hành?",
+    "o": [
+      "Khởi động phần mềm đồ họa máy tính",
+      "Vẽ hình ngôi nhà mơ ước của em",
+      "Vẽ thêm cho ngôi nhà một cửa sổ",
+      "Tô màu đỏ cho mái ngói"
+    ],
+    "a": 0
+  },
+  {
+    "l": 2,
+    "label": "Câu 2",
+    "q": "Việc nào sau đây không phải là chức năng của hệ điều hành?",
+    "o": [
+      "Sao chép tệp văn bản CaDao.docx từ ổ cứng sang USB",
+      "Tìm kiếm từ “quê hương” trong tệp văn bản CaDao.docx",
+      "Đổi tên tệp CaDao.docx trên USB thành CaDao-DanCa.docx",
+      "Xóa tệp dữ liệu CaDao.docx khỏi ổ đĩa cứng"
+    ],
+    "a": 1
+  },
+  {
+    "l": 2,
+    "label": "Câu 3",
+    "q": "Việc nào sau đây là chức năng của phần mềm ứng dụng?",
+    "o": [
+      "Tải tệp phông chữ từ Internet xuống thư mục Download của máy tính",
+      "Sao chép tệp phông chữ từ thư mục Download sang thư mục Fonts",
+      "Xóa tệp phông chữ khỏi thư mục Download của máy tính",
+      "Thay đổi phông chữ cho một đoạn văn bản từ Times New Roman sang Arial"
+    ],
+    "a": 3
+  },
+  {
+    "l": 2,
+    "label": "Câu 4",
+    "q": "Em dùng phần mềm sơ đồ tư duy để mô tả các hoạt đoạn của em trong ngày Chủ nhật. Phương án nào sau đây không phải là chức năng của phần mềm ứng dụng?",
+    "o": [
+      "Khởi động phần mềm sơ đồ tư duy để mô tả hoạt động của em trong ngày Chủ nhật",
+      "Thêm hoạt động “Nấu cơm” vào sơ đồ tư duy",
+      "Sửa hoạt động “Nấu cơm” thành “Chuẩn bị bữa ăn gia đình”",
+      "Xóa hoạt động “Đến chơi nhà bạn Khoa” khỏi sơ đồ tư duy"
+    ],
+    "a": 0
+  },
+  {
+    "l": 2,
+    "label": "Câu 5",
+    "q": "Việc nào sau đây không thuộc chức năng của hệ điều hành?",
+    "o": [
+      "Khởi động phần mềm trình chiếu",
+      "Soạn thảo nội dung trình chiếu",
+      "Sao chép tệp trình chiếu đến vị trí khác",
+      "Đổi tên tệp trình chiếu"
+    ],
+    "a": 1
+  },
+  {
+    "l": 2,
+    "label": "Câu 6",
+    "q": "Phương án nào sau đây là những ví dụ về hệ điều hành?",
+    "o": [
+      "Microsoft Word, Microsoft Excel, Microsoft PowerPoint",
+      "Google Docs, Google Sheets, Google Slides",
+      "Writer, Calc, Impress",
+      "Windows, Linux, iOS"
+    ],
+    "a": 3
+  },
+  {
+    "l": 2,
+    "label": "Câu 7",
+    "q": "Phương án nào sau đây chứa một phần mềm không phải là hệ điều hành?",
+    "o": [
+      "Android, Windows, Linux",
+      "Windows, Linux, Mac OS",
+      "Windows, Google Chrome, Linux",
+      "Ios, Android, Windows Phone"
+    ],
+    "a": 2
+  },
+  {
+    "l": 2,
+    "label": "Câu 8",
+    "q": "Phương án nào sau đây là phần mở rộng của tệp chương trình máy tính?",
+    "o": [
+      ".docx, .rtf, .odt",
+      ".pptx, .ppt, .odp",
+      ".xlsx, .csv, .ods",
+      ".com, .exe, .msi"
+    ],
+    "a": 3
+  },
+  {
+    "l": 2,
+    "label": "Câu 9",
+    "q": "Phương án nào sau đây là phần mở rộng của tệp dữ liệu âm thanh?",
+    "o": [
+      ".sb4",
+      ".mp3",
+      ".avi",
+      ".com"
+    ],
+    "a": 1
+  },
+  {
+    "l": 2,
+    "label": "Câu 10",
+    "q": "Em hãy chọn phương án đúng nói về quan hệ phụ thuộc giữa hệ điều hành và phần mềm ứng dụng?",
+    "o": [
+      "Hệ điều hành phụ thuộc vào phần mềm ứng dụng",
+      "Phần mềm ứng dụng phụ thuộc vào hệ điều hành",
+      "Hệ điều hành và phần mềm ứng dụng phụ thuộc nhau theo cả hai chiều",
+      "Hệ điều hành và phần mềm ứng dụng độc lập, không phụ thuộc gì nhau"
+    ],
+    "a": 1
+  },
+  {
+    "l": 2,
+    "label": "Câu 11",
+    "q": "Việc nào sau đây là chức năng của hệ điều hành?",
+    "o": [
+      "Sửa nội dung của sơ đồ tư duy",
+      "Sửa ngày giờ của máy tính",
+      "Sửa hiệu ứng của tệp trình chiếu",
+      "Sửa định dạng của bảng trong tệp văn bản"
+    ],
+    "a": 1
+  },
+  {
+    "l": 3,
+    "label": "Câu 1",
+    "q": "Các tệp chương trình máy tính trong hệ điều hành Windows thường có phần mở rộng nào sau đây?",
+    "o": [
+      ".exe",
+      ".docx",
+      ".pptx",
+      ".txt"
+    ],
+    "a": 0
+  },
+  {
+    "l": 3,
+    "label": "Câu 2",
+    "q": "Phương án nào sau đây không phải là lợi ích của việc tổ chức lưu trữ tệp trên máy tính một cách hợp lí?",
+    "o": [
+      "Giúp em làm việc chuyên nghiệp hơn",
+      "Giúp em tìm được tài liệu nhanh hơn khi dữ liệu trên máy tính ngày càng nhiều",
+      "Máy tính sẽ chạy nhanh hơn",
+      "Giúp em dễ dàng quản lí công việc không bị nhầm lẫn"
+    ],
+    "a": 2
+  },
+  {
+    "l": 3,
+    "label": "Câu 3",
+    "q": "Để bảo vệ dữ liệu em có thể sử dụng các cách nào sau đây?",
+    "o": [
+      "Sao lưu dữ liệu ở bộ nhớ ngoài (ổ cứng ngoài, USB, thẻ nhớ, …) hoặc lưu trữ trên Internet nhờ công nghệ đám mây",
+      "Cài đặt chương trình phòng chống virus",
+      "Đặt mật khẩu mạnh để truy cập vào máy tính và tài khoản trên mạng",
+      "Tất cả đều đúng"
+    ],
+    "a": 3
+  },
+  {
+    "l": 3,
+    "label": "Câu 4",
+    "q": "Việc nào sau đây là không đúng khi quản lí tệp và thư mục trên máy tính",
+    "o": [
+      "Đặt tên tệp hợp lí, ngắn gọn gợi nhớ đến nội dung của tệp",
+      "Phân loại dữ liệu trước khi lưu trữ",
+      "Các tài liệu cùng loại đặt trong một thư mục",
+      "Tạo nhiều tệp và thư mục giống nhau trên nhiều ổ đĩa"
+    ],
+    "a": 3
+  },
+  {
+    "l": 4,
+    "label": "Câu 1",
+    "q": "Phương án nào sau đây là sai khi nói về ưu điểm của mạng xã hội?",
+    "o": [
+      "Giúp người sử dụng kết nối với người thân, bạn bè",
+      "Hỗ trợ người sử dụng giảng dạy và học tập",
+      "Tăng khả năng giao tiếp trực tiếp",
+      "Là nguồn cung cấp thông tin và cập nhật thông tin nhanh chóng, hiệu quả"
+    ],
+    "a": 2
+  },
+  {
+    "l": 4,
+    "label": "Câu 2",
+    "q": "Phương án nào sau đây là sai khi nói về nhược điểm của mạng xã hội?",
+    "o": [
+      "Lan truyền thông tin nhanh chóng và rộng khắp",
+      "Được sử dụng để lấy cắp dữ liệu",
+      "Làm ảnh hưởng đến sức khỏe thể chất và tinh thần của người sử dụng",
+      "Là môi trường lí tưởng cho việc bắt nạt và đe dọa trực tuyến"
+    ],
+    "a": 0
+  },
+  {
+    "l": 4,
+    "label": "Câu 3",
+    "q": "Mục đích của mạng xã hội là gì?",
+    "o": [
+      "Chia sẻ, học tập",
+      "Chia sẻ, học tập, tương tác",
+      "Chia sẻ, học tập, tiếp thị",
+      "Chia sẻ, học tập, tương tác, tiếp thị"
+    ],
+    "a": 3
+  },
+  {
+    "l": 4,
+    "label": "Câu 4",
+    "q": "Phát biểu nào sau đây là sai?",
+    "o": [
+      "Thông tin trên mạng là thông tin được chia sẻ cho mọi người nên em có thể sử dụng tùy ý",
+      "Thông tin trên mạng có cả thông tin tốt và thông tin xấu, không nên sử dụng và chia sẻ tùy tiện",
+      "Sử dụng và chia sẻ thông tin vào mục đích sai trái có thể phải chịu trách nhiệm trước pháp luật",
+      "Đăng và chia sẻ thông tin giả, thông tin cá nhân của người khác, thông tin đeọa, bắt nạt, … gây hậu quả cho người khác và chính mình là các ví dụ về việc sử dụng thông tin vào mục đích sai trái"
+    ],
+    "a": 0
+  },
+  {
+    "l": 4,
+    "label": "Câu 5",
+    "q": "Thư điện tử, diễn đàn, mạng xã hội, … là những gì trên Internet?",
+    "o": [
+      "Các thiết bị phần cứng của máy tính",
+      "Các kênh trao đổi thông tin thông dụng",
+      "Các nhà cung cấp dịch vụ Internet",
+      "Các thiết bị lưu trữ dữ liệu ngoài"
+    ],
+    "a": 1
+  },
+  {
+    "l": 4,
+    "label": "Câu 6",
+    "q": "Tham gia mạng xã hội thực chất là tham gia vào đâu?",
+    "o": [
+      "Một phần mềm diệt virus trên máy tính",
+      "Một cộng đồng trực tuyến, nơi mọi người tương tác với nhau theo nhiều cách",
+      "Một hệ thống mạng cáp quang toàn cầu",
+      "Một thiết bị lưu trữ dữ liệu đám mây"
+    ],
+    "a": 1
+  },
+  {
+    "l": 4,
+    "label": "Câu 7",
+    "q": "Ý nghĩa và vai trò chính của mạng xã hội là gì?",
+    "o": [
+      "Giúp người sử dụng kết nối, giao lưu, chia sẻ và thảo luận các vấn đề họ quan tâm",
+      "Dùng để thay thế hoàn toàn máy tính cá nhân",
+      "Chỉ phục vụ cho mục đích chơi game giải trí đơn thuần",
+      "Dùng để lập trình phần mềm hệ thống"
+    ],
+    "a": 0
+  },
+  {
+    "l": 4,
+    "label": "Câu 8",
+    "q": "Phát biểu nào sau đây là đúng về việc sử dụng thông tin và mạng xã hội?",
+    "o": [
+      "Thông tin trên mạng luôn chính xác tuyệt đối nên có thể sử dụng tùy ý",
+      "Cần tuân thủ đúng các quy định khi sử dụng mạng xã hội và các kênh trao đổi thông tin",
+      "Có thể thoải mái đăng tải thông tin cá nhân của người khác mà không cần xin phép",
+      "Mọi thông tin trên mạng xã hội đều an toàn và vô hại với người dùng"
+    ],
+    "a": 1
+  },
+  {
+    "l": 5,
+    "label": "Câu 1",
+    "q": "Phát biểu nào sau đây là sai khi nói về mục tiêu của giao tiếp qua mạng?",
+    "o": [
+      "Giúp người khác hiểu em một cách rõ ràng",
+      "Hiểu người khác một cách rõ ràng",
+      "Giữ mối quan hệ tốt để có thể tiếp tục giao tiếp",
+      "Sử dụng tài khoản ảo để đe dọa, bắt nạt người khác"
+    ],
+    "a": 3
+  },
+  {
+    "l": 5,
+    "label": "Câu 2",
+    "q": "Những việc nào sau đây em không nên thực hiện khi giao tiếp qua mạng?",
+    "o": [
+      "Viết tất cả các ý kiến của mình bằng chữ hoa để gây ấn tượng",
+      "Tôn trọng người đang trò chuyện với mình",
+      "Sử dụng các từ viết tắt khi trò chuyện trực tuyến để tiết kiệm thời gian",
+      "Đối xử với người khác theo cách em muốn được đối xử trực tuyến"
+    ],
+    "a": 0
+  },
+  {
+    "l": 5,
+    "label": "Câu 3",
+    "q": "Để tham gia mạng an toàn em nên thực hiện những điều gì?",
+    "o": [
+      "Không cung cấp thông tin cá nhân",
+      "Không tin tưởng tuyệt đối vào người tham gia trò chuyện",
+      "Giao tiếp ngắn gọn và rõ ràng",
+      "Tất cả đều đúng"
+    ],
+    "a": 3
+  },
+  {
+    "l": 5,
+    "label": "Câu 4",
+    "q": "Chỉ ra đâu không phải là thông tin có nội dung xấu?",
+    "o": [
+      "Thông tin khuyến khích sử dụng chất gây nghiện",
+      "Thông tin kích động bạo lực",
+      "Thông tin rủ rê đánh bạc, kiếm tiền",
+      "Thông tin của chính phủ, nhà nước về an toàn mạng"
+    ],
+    "a": 3
+  },
+  {
+    "l": 5,
+    "label": "Câu 5",
+    "q": "Em cần làm gì để tránh gặp thông tin xấu trên mạng?",
+    "o": [
+      "Chỉ truy cập vào các trang thông tin có nội dung phù hợp với lứa tuổi",
+      "Không nháy chuột vào các thông tin quảng cáo gây tò mò, giật gân, dụ dỗ kiếm tiền",
+      "Xác định rõ mục tiêu mỗi lần vào mạng để không sa đà vào các thông tin không liên quan",
+      "Tất cả đều đúng"
+    ],
+    "a": 3
+  },
+  {
+    "l": 5,
+    "label": "Câu 6",
+    "q": "Những phương án nào không là tác hại của bệnh nghiện Internet?",
+    "o": [
+      "Sức khỏe thể chất và sức khỏe tâm thần giảm sút",
+      "Thiếu kết nối với thế giới thực, mất dần các mối quan hệ bạn bè, người thân",
+      "Dễ bị lỗi kéo vào việc xấu trên mạng",
+      "Truy cập các nội dung phù hợp lứa tuổi, có sự giám sát của người lớn"
+    ],
+    "a": 3
+  },
+  {
+    "l": 5,
+    "label": "Câu 7",
+    "q": "Để phòng tránh bệnh nghiện Internet, em nên làm gì?",
+    "o": [
+      "Đặt mục tiêu và thời gian rõ ràng cho mỗi lần sử dụng Internet (ví dụ vào Internet để tìm thông tin về các loại cây phù hợp với thời tiết ở địa phương cho dự án “Trường học xanh” trong khoảng 25 phút)",
+      "Tích cực tham gia các hoạt động ngoài trời như tập thể thảo, đi dã ngoại, gặp gỡ bạn bè, người thân mỗi khi có thời gian rảnh rỗi",
+      "Khi muốn liên hệ với người thân, bạn bè hãy gọi điện thoại thay vì dùng mạng xã hội",
+      "Tất cả đều đúng"
+    ],
+    "a": 3
+  },
+  {
+    "l": 6,
+    "label": "Câu 1",
+    "q": "Phần mềm bảng tính có chức năng chính là gì?",
+    "o": [
+      "Quản trị dữ liệu",
+      "Soạn thảo văn bản và quản trị dữ liệu",
+      "Nhập và xử lí dữ liệu dưới dạng bảng",
+      "Nhập và tính toán giống như máy tính cầm tay Casio"
+    ],
+    "a": 2
+  },
+  {
+    "l": 6,
+    "label": "Câu 2",
+    "q": "Vùng dữ liệu trên bảng tính có hình gì?",
+    "o": [
+      "Hình tam giác",
+      "Hình chữ nhật",
+      "Hình tròn",
+      "Có thể là hình bất kì"
+    ],
+    "a": 1
+  },
+  {
+    "l": 6,
+    "label": "Câu 3",
+    "q": "Thế nào là ô dữ liệu trên bảng tính?",
+    "o": [
+      "Là giao của một hàng và một cột",
+      "Là một vùng trên bảng tính",
+      "Là giao của một hàng và nhiều cột",
+      "Là giao của nhiều hàng và một cột"
+    ],
+    "a": 0
+  },
+  {
+    "l": 6,
+    "label": "Câu 4",
+    "q": "Trong vùng dữ liệu B10:C15 thì có tổng cộng bao nhiêu ô?",
+    "o": [
+      "10",
+      "12",
+      "15",
+      "25"
+    ],
+    "a": 1
+  },
+  {
+    "l": 6,
+    "label": "Câu 5",
+    "q": "Một vùng dữ liệu trên bảng tính bao gồm m hàng và n cột sẽ có báo nhiêu ô dữ liệu?",
+    "o": [
+      "m+n",
+      "2(m+n)",
+      "m×n",
+      "2(m×n)"
+    ],
+    "a": 2
+  },
+  {
+    "l": 6,
+    "label": "Câu 6",
+    "q": "Khẳng định nào sau đây là đúng?",
+    "o": [
+      "Một bảng tính có thể chứa nhiều trang tính",
+      "Mỗi bảng tính chỉ chứa một trang tính",
+      "Mỗi trang tính bao gồm nhiều bảng tính",
+      "Mỗi trang tính chỉ chứa một bảng tính"
+    ],
+    "a": 0
+  },
+  {
+    "l": 7,
+    "label": "Câu 1",
+    "q": "Công thức được nhập vào bảng tính với mục đích gì?",
+    "o": [
+      "Căn chỉnh hàng cho đẹp",
+      "Tính toán",
+      "Thuận tiện khi nhập liệu",
+      "Không có mục đích gì"
+    ],
+    "a": 1
+  },
+  {
+    "l": 7,
+    "label": "Câu 2",
+    "q": "Công thức khi nhập vào ô tính sẽ căn như thế nào?",
+    "o": [
+      "Luôn căn trái",
+      "Luôn căn giữa",
+      "Luôn căn phải",
+      "Tùy vào kết quả tính toán"
+    ],
+    "a": 3
+  },
+  {
+    "l": 7,
+    "label": "Câu 3",
+    "q": "Những phương án nào là công thức đúng nhập vào bảng tính?",
+    "o": [
+      "=3(2+3^2)",
+      "=2(3^3+4^4)",
+      "=(1^2+2^2)*(3^2+4^2)",
+      "=(2^3+4*4)(1^2+2^2)"
+    ],
+    "a": 2
+  },
+  {
+    "l": 7,
+    "label": "Câu 4",
+    "q": "Nếu nhập công thức không đúng cú pháp thì phần mềm xử lí như thế nào?",
+    "o": [
+      "Phần mềm thông báo lỗi",
+      "Phần mềm bỏ qua và coi đó không là công thức",
+      "Phần mềm tự động sửa lỗi công thức",
+      "Phần mềm tự động đóng"
+    ],
+    "a": 0
+  },
+  {
+    "l": 7,
+    "label": "Câu 5",
+    "q": "Việc sao chép công thức trong phần mềm bảng tính có khác với sao chép dữ liệu bình thường không?",
+    "o": [
+      "Khác hoàn toàn, phần mềm bảng tính có lệnh sao chép dữ liệu và lệnh sao chép công thức riêng",
+      "Giống nhau, chỉ dùng một lệnh sao chép dữ liệu và lệnh sao chép chung cho tất cả các loại dữ liệu và công thức",
+      "Không thể sao chép được công thức",
+      "Chỉ có thể sao chép hàm không thể sao chép tham số"
+    ],
+    "a": 1
+  },
+  {
+    "l": 7,
+    "label": "Câu 6",
+    "q": "Chỉ ra đâu không phải là cách để sao chép một công thức từ ô này sang ô khác.",
+    "o": [
+      "Nháy chuột chọn ô chứa công thức. Nhấn tổ hợp phím Ctrl + C, nháy chuột vào ô muốn sao chép và nhấn Ctrl+V",
+      "Nháy chuột chọn ô chứa công thức. Đưa con trỏ chuột vào ô chứa công thức, nhấn giữa phím Ctrl, di chuyển con trỏ chuột cho đến khi xuất hiện dấu + bên cạnh con trỏ chuột, kéo thả chuột đến ô muốn sao chép",
+      "Nháy chuột chọn ô chứa công thức. Nhấn tổ hợp phím Ctrl + C, nháy chuột lên ô muốn sao chép và nhấn phím Enter",
+      "Nháy chuột chọn ô chứa công thức. Đưa con trỏ chuột vào ô chứa công thức, chờ cho đến khi xuất hiện dấu + bên cạnh con trỏ chuột, kéo thả chuột đến ô muốn sao chép"
+    ],
+    "a": 3
+  },
+  {
+    "l": 8,
+    "label": "Câu 1",
+    "q": "Để tính tổng số sản phẩm làm được trong bảy ngày, em dùng hàm nào sau đây?",
+    "o": [
+      "AVERAGE",
+      "COUNT",
+      "SUM",
+      "ADD"
+    ],
+    "a": 2
+  },
+  {
+    "l": 8,
+    "label": "Câu 2",
+    "q": "Ô E1 có công thức =SUM(C3,C5). Trong đó, C3 có giá trị là 3 và C5 có giá trị là 8 thì hiển thị kết quả là:",
+    "o": [
+      "38",
+      "8",
+      "11",
+      "35"
+    ],
+    "a": 2
+  },
+  {
+    "l": 8,
+    "label": "Câu 3",
+    "q": "Công thức nào sau đây để tính tổng các ô từ C3 đến C7?",
+    "o": [
+      "=SUM(C3-C7)",
+      "=SUM(C3:C7)",
+      "=SUM(C3,C7)",
+      "=SUM(C3…C7)"
+    ],
+    "a": 1
+  },
+  {
+    "l": 8,
+    "label": "Câu 4",
+    "q": "Kết quả của công thức =MIN(-3,5.5,5.1)",
+    "o": [
+      "-3",
+      "5",
+      "5.5",
+      "5.1"
+    ],
+    "a": 0
+  },
+  {
+    "l": 8,
+    "label": "Câu 5",
+    "q": "Kết quả của công thức =AVERAGE(1,2,3)",
+    "o": [
+      "6",
+      "2",
+      "1",
+      "3"
+    ],
+    "a": 1
+  },
+  {
+    "l": 9,
+    "label": "Câu 1",
+    "q": "Giả sử trong một ô tính có công thức =4/5 và em chọn nút lệnh % để định dạng cho ô đó. Kết quả của ô đó có dạng như thế nào?",
+    "o": [
+      "Số phần trăm",
+      "Không có gì thay đổi",
+      "Số thập phân",
+      "Phân số"
+    ],
+    "a": 0
+  },
+  {
+    "l": 9,
+    "label": "Câu 2",
+    "q": "Để chèn thêm một cột bên trái ta sử dụng thao tác nào?",
+    "o": [
+      "Nháy nút phải chuột vào tên cột và chọn lệnh Insert",
+      "Nháy nút trái chuột vào tên cột và chọn lệnh Insert",
+      "Nháy nút phải chuột vào tên hàng và chọn lệnh Insert",
+      "Nháy nút trái chuột vào tên hàng và chọn lệnh Insert"
+    ],
+    "a": 0
+  },
+  {
+    "l": 9,
+    "label": "Câu 3",
+    "q": "Để chèn thêm một hàng bên trên ta sử dụng thao tác nào?",
+    "o": [
+      "Nháy nút phải chuột vào tên cột và chọn lệnh Insert",
+      "Nháy nút trái chuột vào tên cột và chọn lệnh Insert",
+      "Nháy nút phải chuột vào tên hàng và chọn lệnh Insert",
+      "Nháy nút trái chuột vào tên hàng và chọn lệnh Insert"
+    ],
+    "a": 2
+  },
+  {
+    "l": 9,
+    "label": "Câu 4",
+    "q": "Để xóa một hàng ta sử dụng thao tác nào?",
+    "o": [
+      "Nháy nút phải chuột vào tên hàng và chọn lệnh Delete",
+      "Nháy nút trái chuột vào tên hàng và chọn lệnh Delete",
+      "Nháy nút phải chuột vào tên cột và chọn lệnh Delete",
+      "Nháy nút trái chuột vào tên cột và chọn lệnh Delete"
+    ],
+    "a": 0
+  },
+  {
+    "l": 9,
+    "label": "Câu 5",
+    "q": "Để xóa một cột ta sử dụng thao tác nào?",
+    "o": [
+      "Nháy nút phải chuột vào tên hàng và chọn lệnh Delete",
+      "Nháy nút trái chuột vào tên hàng và chọn lệnh Delete",
+      "Nháy nút phải chuột vào tên cột và chọn lệnh Delete",
+      "Nháy nút trái chuột vào tên cột và chọn lệnh Delete"
+    ],
+    "a": 2
+  }
+];
+
+let score = 0;
+let answered = 0;
+let totalQuestions = 0;
+
+let isStarted = false;
+let isSubmitted = false;
+let remainingSeconds = QUIZ_DURATION_MINUTES * 60;
+let timerInterval = null;
+
+let violationCount = 0;
+let violationLogs = [];
+let lastViolationTime = 0; // Tránh ghi trùng khi blur + visibilitychange/fullscreenchange xảy ra cùng lúc
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function getCurrentTimestamp() {
+  const now = new Date();
+  return now.toLocaleTimeString('vi-VN', { hour12: false });
+}
+
+function updateTimerDisplay() {
+  const box = document.getElementById('timerBox');
+  box.textContent = `Thời gian: ${formatTime(remainingSeconds)}`;
+  box.classList.remove('urgent', 'done');
+  if (isSubmitted) {
+    box.classList.add('done');
+  } else if (remainingSeconds <= 60) {
+    box.classList.add('urgent');
+  }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (isSubmitted) {
+      clearInterval(timerInterval);
+      return;
+    }
+    remainingSeconds--;
+    if (remainingSeconds <= 0) {
+      remainingSeconds = 0;
+      updateTimerDisplay();
+      submitQuiz(true);
+      return;
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function enterFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  }
+}
+
+function exitFullscreenIfActive() {
+  if (document.fullscreenElement) {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+}
+
+function startQuiz() {
+  isStarted = true;
+  isSubmitted = false;
+  remainingSeconds = QUIZ_DURATION_MINUTES * 60;
+  violationCount = 0;
+  violationLogs = [];
+  updateViolationUI();
+
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('fsWarningOverlay').classList.add('hidden');
+  document.getElementById('summaryPanel').classList.add('hidden');
+  document.getElementById('quizContainer').classList.remove('blur-content');
+  document.getElementById('submitBtn').disabled = false;
+
+  enterFullscreen();
+  render();
+  startTimer();
+}
+
+function resumeFullscreen() {
+  document.getElementById('fsWarningOverlay').classList.add('hidden');
+  document.getElementById('quizContainer').classList.remove('blur-content');
+  enterFullscreen();
+}
+
+function recordViolation(reason) {
+  // Không đếm nếu chưa bắt đầu hoặc đã nộp bài
+  if (!isStarted || isSubmitted) return;
+
+  const nowMs = Date.now();
+  if (nowMs - lastViolationTime < 1500) return; // Chống đếm đúp trong 1.5s
+  lastViolationTime = nowMs;
+
+  violationCount++;
+  const timeStr = getCurrentTimestamp();
+  const remainStr = formatTime(remainingSeconds);
+  violationLogs.push(`Lần ${violationCount}: ${reason} lúc ${timeStr} (còn ${remainStr})`);
+  updateViolationUI();
+}
+
+function updateViolationUI() {
+  document.getElementById('violationBox').textContent = `Rời màn hình: ${violationCount} lần`;
+  const logBox = document.getElementById('violationLogBox');
+  const logList = document.getElementById('violationLogList');
+  if (!isSubmitted || violationLogs.length === 0) {
+    logBox.classList.add('hidden');
+    logList.innerHTML = '';
+    return;
+  }
+  logBox.classList.remove('hidden');
+  logList.innerHTML = '';
+  violationLogs.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    logList.appendChild(li);
+  });
+}
+
+function submitQuiz(autoTimeUp) {
+  if (!isStarted || isSubmitted) return;
+  isSubmitted = true;
+  clearInterval(timerInterval);
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('fsWarningOverlay').classList.add('hidden');
+  document.getElementById('quizContainer').classList.remove('blur-content');
+
+  // Khóa toàn bộ nút đáp án chưa chọn
+  document.querySelectorAll('#quizContainer .opt-btn').forEach(btn => {
+    btn.disabled = true;
+  });
+
+  updateTimerDisplay();
+  updateViolationUI();
+  exitFullscreenIfActive();
+
+  const summaryPanel = document.getElementById('summaryPanel');
+  const summaryText = document.getElementById('summaryText');
+  const spentSec = QUIZ_DURATION_MINUTES * 60 - remainingSeconds;
+  const note = autoTimeUp ? ' (Tự động nộp khi hết giờ)' : '';
+  summaryText.innerHTML = `
+    Kết quả: <strong>${score} / ${totalQuestions}</strong> câu đúng (đã trả lời ${answered}/${totalQuestions} câu)${note}.<br>
+    Thời gian đã làm: <strong>${formatTime(spentSec)}</strong> | Số lần rời màn hình/chuyển tab: <strong>${violationCount} lần</strong>.
+  `;
+  summaryPanel.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function syncFilterCounts() {
+  const select = document.getElementById('lessonFilter');
+  const allOpt = select.querySelector('option[value="all"]');
+  if (allOpt) allOpt.textContent = `Tất cả (${data.length} câu)`;
+
+  select.querySelectorAll('option').forEach(opt => {
+    if (opt.value === 'all') return;
+    const count = data.filter(item => String(item.l) === opt.value).length;
+    if (!opt.dataset.baseText) opt.dataset.baseText = opt.textContent;
+    opt.textContent = `${opt.dataset.baseText} (${count} câu)`;
+  });
+}
+
+function shuffleOptions(options, correctIdx) {
+  const items = options.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return {
+    options: items.map((it, i) => `${labels[i]} ${it.text.trim()}`),
+    correct: items.findIndex(it => it.isCorrect)
+  };
+}
+
+function updateScore(total) {
+  document.getElementById('scoreBox').textContent = `Điểm: ${score} / ${answered} (Tổng: ${total})`;
+}
+
+function onFilterChange() {
+  render();
+}
+
+function render() {
+  const filter = document.getElementById('lessonFilter').value;
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  score = 0;
+  answered = 0;
+
+  const list = filter === 'all' ? data : data.filter(item => String(item.l) === filter);
+  totalQuestions = list.length;
+  updateScore(totalQuestions);
+
+  list.forEach((item) => {
+    const shuffled = shuffleOptions(item.o, item.a);
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.textContent = `Bài ${item.l}`;
+
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = `${item.label}: ${item.q}`;
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+
+    shuffled.options.forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = optText;
+      btn.onclick = () => {
+        if (!isStarted || isSubmitted) return;
+        const allBtns = opts.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        answered++;
+        if (oIdx === shuffled.correct) {
+          btn.classList.add('correct');
+          fb.textContent = 'Chính xác!';
+          fb.className = 'feedback ok';
+          score++;
+        } else {
+          btn.classList.add('wrong');
+          allBtns[shuffled.correct].classList.add('correct');
+          fb.textContent = `Chưa đúng. Đáp án đúng là: ${shuffled.options[shuffled.correct]}`;
+          fb.className = 'feedback err';
+        }
+        updateScore(totalQuestions);
+      };
+      opts.appendChild(btn);
+    });
+
+    card.appendChild(meta);
+    card.appendChild(qText);
+    card.appendChild(opts);
+    card.appendChild(fb);
+    container.appendChild(card);
+  });
+}
+
+function resetQuiz() {
+  clearInterval(timerInterval);
+  isStarted = true;
+  isSubmitted = false;
+  remainingSeconds = QUIZ_DURATION_MINUTES * 60;
+  violationCount = 0;
+  violationLogs = [];
+  lastViolationTime = 0;
+  updateViolationUI();
+  updateTimerDisplay();
+  document.getElementById('summaryPanel').classList.add('hidden');
+  document.getElementById('fsWarningOverlay').classList.add('hidden');
+  document.getElementById('quizContainer').classList.remove('blur-content');
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('submitBtn').disabled = false;
+  enterFullscreen();
+  render();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =======================================================
+// CHỐNG COPY CƠ BẢN
+// =======================================================
+['copy', 'cut', 'contextmenu', 'selectstart'].forEach(evt => {
+  document.addEventListener(evt, e => {
+    if (!isSubmitted) e.preventDefault();
+  });
+});
+document.addEventListener('keydown', e => {
+  if (isSubmitted) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'a', 'p'].includes(k)) {
+    e.preventDefault();
+  }
+});
+
+// =======================================================
+// THEO DÕI CHUYỂN TAB / THOÁT TOÀN MÀN HÌNH (chỉ khi chưa nộp)
+// =======================================================
+document.addEventListener('visibilitychange', () => {
+  if (!isStarted || isSubmitted) return;
+  if (document.hidden) {
+    recordViolation('Chuyển tab / thu nhỏ cửa sổ');
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (!isStarted || isSubmitted) {
+    document.getElementById('fsWarningOverlay').classList.add('hidden');
+    document.getElementById('quizContainer').classList.remove('blur-content');
+    return;
+  }
+  if (!document.fullscreenElement) {
+    recordViolation('Thoát chế độ toàn màn hình');
+    document.getElementById('quizContainer').classList.add('blur-content');
+    document.getElementById('fsWarningOverlay').classList.remove('hidden');
+  } else {
+    document.getElementById('quizContainer').classList.remove('blur-content');
+    document.getElementById('fsWarningOverlay').classList.add('hidden');
+  }
+});
+
+// Khởi tạo ban đầu
+document.getElementById('introMinutes').textContent = QUIZ_DURATION_MINUTES;
+syncFilterCounts();
+updateTimerDisplay();
+render();
+</script>
+</body>
+</html>
